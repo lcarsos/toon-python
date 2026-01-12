@@ -32,6 +32,13 @@
       "specSection": "9"
     },
     {
+      "name": "throws when second nested tabular row count does not match header length",
+      "input": "groups[2]:\n  - a: foo\n    b[1]{w,x}:\n      wince,0\n  - a: bar\n    b[0]{w,x}:\n      wise,1\n",
+      "expected": null,
+      "shouldError": true,
+      "specSection": "9"
+    },
+    {
       "name": "throws on invalid escape sequence",
       "input": "\"a\\x\"",
       "expected": null,

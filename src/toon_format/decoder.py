@@ -41,6 +41,12 @@ class ToonDecodeError(Exception):
     pass
 
 
+class ToonLengthMismachError(ToonDecodeError):
+    """TOON array length mismatch error."""
+
+    pass
+
+
 def unescape_string(value: str) -> str:
     """Unescape a quoted string.
 
@@ -505,6 +511,7 @@ def decode_tabular_array(
 
     Raises:
         ToonDecodeError: If row width or count mismatch in strict mode
+        ToonLengthMismachError: If rows don't match declared length
     """
     result = []
     i = start_idx
@@ -556,7 +563,7 @@ def decode_tabular_array(
             break
 
     if strict and len(result) != expected_length:
-        raise ToonDecodeError(f"Expected {expected_length} rows, but got {len(result)}")
+        raise ToonLengthMismachError(f"Expected {expected_length} rows, but got {len(result)}")
 
     return result, i
 
@@ -773,7 +780,9 @@ def decode_list_array(
                     break
 
             result.append(obj_item)
-        except ToonDecodeError:
+        except ToonDecodeError as e:
+            if type(e) is ToonLengthMismachError:
+                raise e
             # Not an object, must be a primitive
             # Special case: empty content after "- " is an empty object
             if not item_content:
